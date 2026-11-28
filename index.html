@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PROJETO BRAVA v3.4 — HUD da Soberania</title>
+  <title>PROJETO BRAVA v3.5 — HUD da Soberania</title>
   <style>
     :root {
       --bg-0: #060911;
@@ -360,6 +360,90 @@
     }
     .skin-stage-name { font-size: 0.88rem; font-weight: 800; color: #fff; line-height: 1.2; }
     .skin-class-label { font-size: 0.74rem; color: var(--cyan); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .skin-stage-wrap.clickable-avatar { cursor: pointer; }
+    .skin-stage-wrap.clickable-avatar:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .skin-stage-wrap.clickable-avatar:hover .skin-swap-hint { opacity: 1; transform: translateY(0); }
+    .skin-swap-hint {
+      position: absolute;
+      top: 40px;
+      right: 10px;
+      z-index: 4;
+      font-size: 0.63rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(6, 9, 17, 0.86);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: var(--cyan);
+      opacity: 0.82;
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .skin-boost-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .loadout-lock-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #cffafe;
+    }
+    .loadout-lock-banner.locked {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .loadout-slot {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(6, 9, 17, 0.78);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .loadout-slot:hover { transform: translateY(-2px); border-color: rgba(34, 211, 238, 0.45); }
+    .loadout-slot.equipped { border-color: var(--emerald); box-shadow: 0 0 18px rgba(16, 185, 129, 0.25); }
+    .loadout-slot.locked { opacity: 0.58; }
+    .loadout-slot.locked .evo-slot-thumb img { filter: grayscale(0.85) brightness(0.6); }
+    .loadout-slot-footer { padding: 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .loadout-lore { font-size: 0.71rem; color: var(--text-2); line-height: 1.35; }
+    .loadout-boost-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #6ee7b7;
+    }
 
     /* COMPACT PENTAGON */
     .compact-radar-grid {
@@ -1138,7 +1222,7 @@
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">v3.4 RPG HUD</span>
+        <span class="brand-badge">v3.5 RPG HUD</span>
         <h1>Projeto Brava</h1>
       </div>
       <div class="top-actions">
@@ -1162,7 +1246,7 @@
             <span>●</span> <span id="heroStatusText">PRAIA BRAVA • OPERAÇÃO PADOCK.ON</span>
           </div>
           <div style="display:flex; gap:7px; flex-wrap:wrap;">
-            <div class="status-pill" id="heroModePill">OFICIAL • v3.4</div>
+            <div class="status-pill" id="heroModePill">OFICIAL • v3.5</div>
             <div class="status-pill" id="heroDatePill">25/11/2026</div>
           </div>
         </div>
@@ -1238,16 +1322,18 @@
           <span class="badge cyan" id="runKmWeekBadge">🏃 0.0 km/sem</span>
         </div>
 
-        <div class="skin-stage-wrap class-cyan streak-offline" id="skinStageWrap">
+        <div class="skin-stage-wrap clickable-avatar class-cyan streak-offline" id="skinStageWrap" onclick="openLoadoutModal()" title="Clique para abrir o Vestiário de Skins & Boosts">
           <div class="skin-top-chips">
             <span class="skin-chip" id="skinEnergyChip">OFFLINE</span>
             <span class="skin-chip" id="skinStageChip">ESTÁGIO 1</span>
           </div>
+          <span class="skin-swap-hint">🧥 Vestiário</span>
           <img id="skinRealImg" class="skin-real-img" alt="Skin Matheus" />
           <div class="skin-scanlines"></div>
           <div class="skin-bottom-bar">
-            <div class="skin-stage-name" id="skinStageTitle">O Operador das Sombras</div>
+            <div class="skin-stage-name" id="skinStageTitle">Modo Insane — RDF</div>
             <div class="skin-class-label" id="skinClassLabel">Classe: Dev</div>
+            <div class="skin-boost-pill" id="skinBoostPill">⚡ +10% XP Padock.on</div>
           </div>
         </div>
 
@@ -1541,6 +1627,21 @@
     </div>
   </div>
 
+  <!-- MODAL VESTIÁRIO DE SKINS & LOADOUT (v3.5) -->
+  <div class="modal-backdrop" id="loadoutModal">
+    <div class="modal modal-wide">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🧥 Vestiário Tático — Skins & Boosts</div>
+          <div class="card-sub">Escolha sua armadura estratégica. Trava anti-farm: 1 troca permitida por ciclo (reset automático às 01h00).</div>
+        </div>
+        <button class="btn btn-xs" onclick="closeModal('loadoutModal')">✕</button>
+      </div>
+      <div class="loadout-lock-banner" id="loadoutLockBanner"></div>
+      <div class="evo-gallery" id="loadoutGalleryGrid"></div>
+    </div>
+  </div>
+
   <!-- MODAL CONFIGURAÇÕES & SIMULAÇÃO -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
@@ -1585,7 +1686,7 @@
 
         <div style="padding:12px; border-radius:10px; background:rgba(244,63,94,0.08); border:1px solid rgba(244,63,94,0.3);">
           <strong style="font-size:0.82rem; color:#fda4af; display:block; margin-bottom:6px;">⚠ Zona de Reset</strong>
-          <button class="btn btn-danger btn-sm" onclick="hardReset()">Resetar Projeto Brava v3.4</button>
+          <button class="btn btn-danger btn-sm" onclick="hardReset()">Resetar Projeto Brava v3.5</button>
         </div>
       </div>
     </div>
@@ -1742,6 +1843,50 @@
       { stage: 4, title: 'O Comandante de Escala', accent: '#cbd5e1', flavor: 'Operação sistematizada, playbooks rodando e máquina comercial escalável.' },
       { stage: 5, title: 'O Magnata Internacional', accent: '#38bdf8', flavor: 'Fronteiras quebradas: receita em moeda forte e inglês C1 sólido em combate.' },
       { stage: 6, title: 'Soberano da Brava', accent: '#10b981', flavor: 'Endgame concluído: liberdade geográfica, física e financeira na Praia Brava.' }
+    ];
+
+    /* CATÁLOGO DE SKINS TÁTICAS & LOADOUT (v3.5 — COM BOOSTS BALANCEADOS) */
+    const TACTICAL_SKINS = [
+      {
+        id: 'insane_rdf',
+        name: 'Modo Insane — RDF',
+        shortName: 'Modo Insane',
+        tag: 'BUILD / PADOCK',
+        tagClass: 'cyan',
+        accent: '#22d3ee',
+        bonusCategory: 'padock',
+        bonusRate: 0.10,
+        bonusLabel: '+10% XP Padock.on',
+        lore: 'Reality Distortion Field ativo. Foco cirúrgico em código, entregas técnicas e sprints da Padock.on.',
+        imageUrls: ['skins/insane_rdf.gif', 'insane_rdf.gif', 'skins/insane_rdf.jpg', 'insane_rdf.jpg', 'skins/insane_rdf.png']
+      },
+      {
+        id: 'padrao',
+        name: 'Protagonista Base',
+        shortName: 'Base',
+        tag: 'EQUILÍBRIO',
+        tagClass: 'emerald',
+        accent: '#10b981',
+        bonusCategory: 'all',
+        bonusRate: 0.03,
+        bonusLabel: '+3% XP Geral',
+        lore: 'Exibe seu estágio de evolução atual (matheus-X.gif). Base inegociável com bônus balanceado em todas as frentes.',
+        imageUrls: ['skins/base.gif', 'skins/base.jpg', 'skins/base.png']
+      },
+      {
+        id: 'operador_pista',
+        name: 'Operador de Pista',
+        shortName: 'Operador',
+        tag: 'VENDAS / CAMPO',
+        tagClass: 'gold',
+        accent: '#f59e0b',
+        bonusCategory: 'comercial',
+        bonusRate: 0.10,
+        bonusLabel: '+10% XP Comercial',
+        lore: 'Armadura de expedição para prospecção presencial, demos ao vivo e fechamento de contratos.',
+        unlockHint: 'Desbloqueia ao registrar a 1ª visita presencial ou o 1º cliente.',
+        imageUrls: ['skins/operador_pista.gif', 'operador_pista.gif', 'skins/operador_pista.jpg', 'operador_pista.jpg', 'skins/operador_pista.png']
+      }
     ];
 
     /* CONSELHO INTERNO */
@@ -2110,7 +2255,7 @@
     function createDefaultState() {
       const today = getGameDate();
       return {
-        version: '3.4',
+        version: '3.5',
         xp: 0,
         streak: 0,
         muted: false,
@@ -2157,7 +2302,16 @@
           clients: 0, intlClients: 0, mrr: 0, visits: 0, igPosts: 0, igFollowers: 0,
           delegationConfirmed: false, freedomConfirmed: false
         },
-        skins: { unlocked: [1], activeStage: 1, pendingUnlocks: [] },
+        skins: {
+          unlocked: [1],
+          activeStage: 1,
+          pendingUnlocks: [],
+          loadout: {
+            equipped: 'insane_rdf',
+            unlocked: ['padrao', 'insane_rdf'],
+            lastSwapCycle: null
+          }
+        },
         scheduledMissions: JSON.parse(JSON.stringify(DEFAULT_SCHEDULED_VISITS)),
         fitnessDB: {
           age: 23,
@@ -2225,6 +2379,20 @@
         base.skins.unlocked = Array.isArray(raw.skins.unlocked) ? [...new Set([1, ...raw.skins.unlocked])] : [1];
         if (raw.skins.activeStage) base.skins.activeStage = raw.skins.activeStage;
         if (Array.isArray(raw.skins.pendingUnlocks)) base.skins.pendingUnlocks = raw.skins.pendingUnlocks;
+        if (raw.skins.loadout && typeof raw.skins.loadout === 'object') {
+          const unlockedL = Array.isArray(raw.skins.loadout.unlocked)
+            ? [...new Set(['padrao', 'insane_rdf', ...raw.skins.loadout.unlocked])]
+            : ['padrao', 'insane_rdf'];
+          const eq = unlockedL.includes(raw.skins.loadout.equipped) ? raw.skins.loadout.equipped : 'insane_rdf';
+          base.skins.loadout = {
+            equipped: eq,
+            unlocked: unlockedL,
+            lastSwapCycle: raw.skins.loadout.lastSwapCycle || null
+          };
+        }
+      }
+      if (((base.metrics.visits || 0) >= 1 || (base.metrics.clients || 0) >= 1) && !base.skins.loadout.unlocked.includes('operador_pista')) {
+        base.skins.loadout.unlocked.push('operador_pista');
       }
       if (Array.isArray(raw.scheduledMissions) && raw.scheduledMissions.length) base.scheduledMissions = raw.scheduledMissions;
       if (raw.fitnessDB) base.fitnessDB = { ...base.fitnessDB, ...raw.fitnessDB };
@@ -2244,7 +2412,7 @@
         if (raw.mentorMicroLast) base.mentorMicroLast = { ...base.mentorMicroLast, ...raw.mentorMicroLast };
       }
       delete base.today.alvorada;
-      base.version = '3.4';
+      base.version = '3.5';
       return base;
     }
 
@@ -2351,10 +2519,16 @@
       const revealedPills = [];
       const originLabel = isPdk ? '🏎️ Padock.on' : '🧙 Mestre Brava';
 
+      let appliedXpTotal = xpGain;
       if (!isCalibrationDay()) {
         if (xpGain > 0) {
-          applyXpWithProgression(xpGain);
-          revealedPills.push(`<span class="badge gold">+${xpGain} XP</span>`);
+          const boostRes = applySkinXpBoost(xpGain, isPdk ? 'padock' : 'general');
+          appliedXpTotal = boostRes.finalXp;
+          applyXpWithProgression(boostRes.finalXp);
+          revealedPills.push(`<span class="badge gold">+${boostRes.finalXp} XP</span>`);
+          if (boostRes.bonusXp > 0) {
+            revealedPills.push(`<span class="badge emerald">🧥 +${boostRes.bonusXp} XP (${boostRes.skin.shortName})</span>`);
+          }
         }
 
         attrKeys.forEach((k, idx) => {
@@ -2410,7 +2584,8 @@
         flags.forEach(f => {
           if (f === 'H1' && !state.today.hybridComboDone && !isCalibrationDay()) {
             state.today.hybridComboDone = true;
-            applyXpWithProgression(25);
+            const h1Boost = applySkinXpBoost(25, 'general');
+            applyXpWithProgression(h1Boost.finalXp);
             addAttr(state, 'fisico', 0.25);
             addAttr(state, 'disciplina', 0.15);
             revealedPills.push('<span class="badge gold">Combo Híbrido ✓</span>');
@@ -2435,7 +2610,7 @@
       state.redeemedCodes.push(fullId);
       if (state.redeemedCodes.length > 200) state.redeemedCodes = state.redeemedCodes.slice(-200);
 
-      addLog('system', `[${originLabel} • ${codeId}] ${logDetail} (+${xpGain} XP)`);
+      addLog('system', `[${originLabel} • ${codeId}] ${logDetail} (+${appliedXpTotal} XP)`);
       inp.value = '';
       saveState();
       renderAll();
@@ -2461,6 +2636,7 @@
         atributos: state.attributes,
         eloGlobal: `${state.elo.percent.toFixed(1)}%`,
         padock: { estagio: state.padock.stage, gargalo: state.padock.bottleneck },
+        skinEquipada: { id: getEquippedTacticalSkin().id, nome: getEquippedTacticalSkin().name, boost: getEquippedTacticalSkin().bonusLabel },
         aurasAtivasHoje: activeAuras,
         kmSemana: state.fitnessDB.weeklyKm
       };
@@ -2545,12 +2721,17 @@
         const auras = state.today.morningAuras || {};
         let xpGain = 0;
 
-        // XP das 4 missões fixas com +20% de Aura Matinal se ativa
+        // XP das 4 missões fixas com +20% de Aura Matinal e Boost da Skin equipada
+        let skinBonusTotal = 0;
+        const equippedSkin = getEquippedTacticalSkin();
         const baseXpMap = { padock: 65, treino: 45, ingles: 35, conselho: 35 };
         Object.keys(baseXpMap).forEach(k => {
           const auraForMission = MORNING_AURAS.find(a => a.missionKey === k && auras[a.id]);
           const auraMult = auraForMission ? 1.20 : 1.0;
-          xpGain += Math.round(baseXpMap[k] * multMap[lv[k]] * auraMult);
+          const rawMissionXp = Math.round(baseXpMap[k] * multMap[lv[k]] * auraMult);
+          const boosted = applySkinXpBoost(rawMissionXp, k === 'padock' ? 'padock' : 'general');
+          xpGain += boosted.finalXp;
+          skinBonusTotal += boosted.bonusXp;
         });
 
         // Atributos base
@@ -2586,7 +2767,9 @@
         }
 
         if (state.today.tacticalRestUsedToday) {
-          xpGain += 10;
+          const rBoost = applySkinXpBoost(10, 'general');
+          xpGain += rBoost.finalXp;
+          skinBonusTotal += rBoost.bonusXp;
           addAttr(state, 'fisico', 0.05);
         }
 
@@ -2594,16 +2777,24 @@
           const lm = LIGHTNING_POOL.find(x => x.id === state.today.lightningId);
           if (lm) {
             if (lm.id === 'book_summary' && state.books.artOfFocusDone) {
-              xpGain += 50; addAttr(state, 'intelecto', 0.6); state.elo.reservoir += 10;
+              const bBoost = applySkinXpBoost(50, 'general');
+              xpGain += bBoost.finalXp; skinBonusTotal += bBoost.bonusXp;
+              addAttr(state, 'intelecto', 0.6); state.elo.reservoir += 10;
             } else {
-              xpGain += lm.xp; addAttr(state, lm.attr, lm.attrGain);
+              const lmCat = lm.id === 'cave_mode' ? 'padock' : (lm.attr === 'comercial' ? 'comercial' : 'general');
+              const lmBoost = applySkinXpBoost(lm.xp, lmCat);
+              xpGain += lmBoost.finalXp; skinBonusTotal += lmBoost.bonusXp;
+              addAttr(state, lm.attr, lm.attrGain);
               if (lm.danKoeAffinity) state.mentors['dan-koe'] = Math.min(100, round1(state.mentors['dan-koe'] + lm.danKoeAffinity));
             }
           }
         }
 
         state.scheduledMissions.filter(m => m.date === closingDate && m.done).forEach(m => {
-          xpGain += Number(m.xp) || 40;
+          const sCat = m.attr === 'comercial' ? 'comercial' : (/padock/i.test(m.title || '') ? 'padock' : 'general');
+          const sBoost = applySkinXpBoost(Number(m.xp) || 40, sCat);
+          xpGain += sBoost.finalXp;
+          skinBonusTotal += sBoost.bonusXp;
           addAttr(state, m.attr || 'comercial', 0.45);
         });
 
@@ -2657,7 +2848,9 @@
           streakAfter: state.streak,
           daysAbsent: Math.max(0, daysElapsed - 1),
           auraBonuses: auraBonusList,
-          modName: modTriggeredName
+          modName: modTriggeredName,
+          skinName: equippedSkin.name,
+          skinBonusXp: skinBonusTotal
         };
 
         const auraNote = auraBonusList.length ? ` • Aura(${auraBonusList.length})` : '';
@@ -2785,6 +2978,7 @@
             <span class="badge purple">${escapeHtml(data.mentorName)}: ${data.mentorDelta > 0 ? `+${data.mentorDelta}h` : '+0h'}</span>
             ${data.modName ? `<span class="badge emerald">Modificador: ${escapeHtml(data.modName)} ✓</span>` : ''}
             ${(data.auraBonuses || []).map(a => `<span class="badge gold">☀ ${escapeHtml(a)}</span>`).join('')}
+            ${data.skinBonusXp > 0 ? `<span class="badge emerald">🧥 ${escapeHtml(data.skinName || 'Skin')}: +${data.skinBonusXp} XP</span>` : ''}
           </div>
           <div class="card-sub">${streakMsg}</div>
         </div>
@@ -2825,7 +3019,9 @@
           streakAfter: state.streak + 1,
           daysAbsent: 0,
           auraBonuses: ['⚡ Sprint Padock (+0.5 ENG)'],
-          modName: 'Full Clear Operacional'
+          modName: 'Full Clear Operacional',
+          skinName: getEquippedTacticalSkin().name,
+          skinBonusXp: 12
         }
       });
     }
@@ -2942,6 +3138,150 @@
       if (activeModalType === 'skin') activeModalType = null;
       renderAll();
       setTimeout(processNextModal, 250);
+    }
+
+    /* ============================================================
+     * MÓDULO DE SKINS TÁTICAS & BOOSTS (v3.5)
+     * ============================================================ */
+    function ensureLoadoutState() {
+      if (!state.skins) state.skins = { unlocked: [1], activeStage: 1, pendingUnlocks: [] };
+      if (!state.skins.loadout) {
+        state.skins.loadout = { equipped: 'insane_rdf', unlocked: ['padrao', 'insane_rdf'], lastSwapCycle: null };
+      }
+      if (!state.skins.loadout.unlocked.includes('padrao')) state.skins.loadout.unlocked.unshift('padrao');
+      if (!state.skins.loadout.unlocked.includes('insane_rdf')) state.skins.loadout.unlocked.push('insane_rdf');
+      return state.skins.loadout;
+    }
+
+    function getEquippedTacticalSkin() {
+      const loadout = ensureLoadoutState();
+      return TACTICAL_SKINS.find(s => s.id === loadout.equipped) || TACTICAL_SKINS[0];
+    }
+
+    function getSkinMultiplier(category) {
+      const skin = getEquippedTacticalSkin();
+      if (!skin) return 1;
+      if (skin.bonusCategory === 'all' || skin.bonusCategory === category) {
+        return 1 + skin.bonusRate;
+      }
+      return 1;
+    }
+
+    function applySkinXpBoost(baseXp, category) {
+      const rawXp = Math.max(0, Math.round(Number(baseXp) || 0));
+      const skin = getEquippedTacticalSkin();
+      const mult = getSkinMultiplier(category);
+      const finalXp = mult > 1 ? Math.round(rawXp * mult) : rawXp;
+      const bonusXp = Math.max(0, finalXp - rawXp);
+      return { rawXp, finalXp, bonusXp, mult, skin };
+    }
+
+    function getTacticalSkinImageUrls(skin) {
+      if (skin.id === 'padrao') {
+        const st = state.skins.unlocked.includes(state.skins.activeStage) ? state.skins.activeStage : 1;
+        return [...skinImgUrls(st), ...skin.imageUrls];
+      }
+      return [...skin.imageUrls];
+    }
+
+    function skinPlaceholderSvg(title, accent) {
+      const safeTitle = encodeURIComponent(title);
+      const safeAccent = encodeURIComponent(accent || '#22d3ee');
+      return `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'><rect width='300' height='400' fill='%230c1220'/><rect x='14' y='14' width='272' height='372' rx='14' fill='none' stroke='${safeAccent}' stroke-opacity='0.45' stroke-dasharray='6 6'/><text x='150' y='185' font-size='44' text-anchor='middle' fill='${safeAccent}'>🧥</text><text x='150' y='225' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23e2e8f0'>${safeTitle}</text><text x='150' y='248' font-size='11' font-family='sans-serif' text-anchor='middle' fill='%2394a3b8'>Salve o GIF em /skins/</text></svg>`;
+    }
+
+    function checkTacticalSkinUnlocks() {
+      const loadout = ensureLoadoutState();
+      if (!loadout.unlocked.includes('operador_pista')) {
+        if ((state.metrics.visits || 0) >= 1 || (state.metrics.clients || 0) >= 1) {
+          loadout.unlocked.push('operador_pista');
+          addLog('evolution', '🧥 Nova Skin Tática desbloqueada no Vestiário: Operador de Pista (+10% XP Comercial)!');
+          toast('🧥 Skin desbloqueada: Operador de Pista (+10% XP Comercial)!');
+        }
+      }
+    }
+
+    function openLoadoutModal() {
+      checkTacticalSkinUnlocks();
+      renderLoadoutModal();
+      document.getElementById('loadoutModal').classList.add('open');
+    }
+
+    function equipTacticalSkin(skinId) {
+      const loadout = ensureLoadoutState();
+      if (!loadout.unlocked.includes(skinId)) return toast('Skin ainda bloqueada.');
+      if (loadout.equipped === skinId) return;
+
+      const currentCycle = getGameDate();
+      if (loadout.lastSwapCycle === currentCycle) {
+        return toast('🔒 Loadout travado até 01h00. Apenas 1 troca por ciclo.');
+      }
+
+      const skin = TACTICAL_SKINS.find(s => s.id === skinId);
+      if (!skin) return;
+
+      loadout.equipped = skinId;
+      loadout.lastSwapCycle = currentCycle;
+      addLog('system', `🧥 Loadout equipado: ${skin.name} (${skin.bonusLabel}). Trava ativa até 01h00.`);
+      saveState();
+      renderSkinCard();
+      renderLoadoutModal();
+      toast(`🧥 ${skin.name} equipada! Boost ativo: ${skin.bonusLabel}`);
+    }
+
+    function renderLoadoutModal() {
+      const loadout = ensureLoadoutState();
+      const currentCycle = getGameDate();
+      const isLockedToday = loadout.lastSwapCycle === currentCycle;
+
+      const banner = document.getElementById('loadoutLockBanner');
+      banner.className = 'loadout-lock-banner' + (isLockedToday ? ' locked' : '');
+      banner.innerHTML = isLockedToday
+        ? '<span>🔒 Troca de loadout já utilizada neste ciclo. Próxima troca libera automaticamente às 01h00.</span><span class="badge gold">TRAVADO ATÉ 01h00</span>'
+        : '<span>🔓 1 troca tática disponível neste ciclo. Escolha sua armadura antes de fechar os blocos do dia.</span><span class="badge emerald">1/1 DISPONÍVEL</span>';
+
+      const grid = document.getElementById('loadoutGalleryGrid');
+      grid.innerHTML = '';
+
+      TACTICAL_SKINS.forEach(skin => {
+        const unlocked = loadout.unlocked.includes(skin.id);
+        const equipped = loadout.equipped === skin.id;
+        const slot = document.createElement('div');
+        slot.className = `loadout-slot ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
+
+        let btnHtml = '';
+        if (equipped) {
+          btnHtml = `<button class="btn btn-xs btn-primary btn-block" disabled>✓ Equipada</button>`;
+        } else if (!unlocked) {
+          btnHtml = `<button class="btn btn-xs btn-block" disabled>🔒 Bloqueada</button>`;
+        } else if (isLockedToday) {
+          btnHtml = `<button class="btn btn-xs btn-block" disabled title="Disponível às 01h00">🔒 Libera às 01h00</button>`;
+        } else {
+          btnHtml = `<button class="btn btn-xs btn-primary btn-block" onclick="equipTacticalSkin('${skin.id}')">⚡ Equipar Skin</button>`;
+        }
+
+        slot.innerHTML = `
+          <div class="evo-slot-thumb">
+            <img id="loadoutThumb_${skin.id}" alt="${escapeHtml(skin.name)}" />
+          </div>
+          <div class="loadout-slot-footer">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="badge ${skin.tagClass}">${skin.tag}</span>
+              ${equipped ? '<span class="badge emerald">ATIVA</span>' : ''}
+            </div>
+            <div style="font-size:0.84rem; font-weight:800; color:#fff;">${escapeHtml(skin.name)}</div>
+            <div class="loadout-boost-tag">⚡ ${escapeHtml(skin.bonusLabel)}</div>
+            <div class="loadout-lore">${escapeHtml(unlocked ? skin.lore : (skin.unlockHint || skin.lore))}</div>
+            <div style="margin-top:auto; padding-top:4px;">${btnHtml}</div>
+          </div>
+        `;
+        grid.appendChild(slot);
+
+        const imgEl = slot.querySelector(`#loadoutThumb_${skin.id}`);
+        loadImageChain(imgEl, getTacticalSkinImageUrls(skin), () => {
+          imgEl.src = skinPlaceholderSvg(skin.name, skin.accent);
+        });
+      });
     }
 
     /* INTERAÇÕES DA OPERAÇÃO DIÁRIA, FINALIZAÇÃO E AURAS MATINAIS */
@@ -3083,7 +3423,7 @@
         state.elo.reservoir += 36;
         state.elo.skills.writing = Math.min(100, round1(state.elo.skills.writing + 0.5));
         addAttr(state, 'intelecto', 1.0);
-        applyXpWithProgression(120);
+        applyXpWithProgression(applySkinXpBoost(120, 'general').finalXp);
         state.mentors[mentor.id] = Math.min(100, round1((state.mentors[mentor.id] || 10) + 2));
         checkBreakthrough(true);
       }
@@ -3181,6 +3521,7 @@
 
     function updateMetric(key, val) {
       state.metrics[key] = Number(val) || 0;
+      checkTacticalSkinUnlocks();
       saveState();
       renderPadockCard();
     }
@@ -3246,7 +3587,12 @@
       saveState();
       renderSkinCard();
       renderEvolutionGallery();
-      toast(`🛡 Estágio ${st} equipado!`);
+      const activeTactical = getEquippedTacticalSkin();
+      if (activeTactical.id !== 'padrao') {
+        toast(`🛡 Estágio ${st} definido para a Skin Base! (Atualmente com ${activeTactical.shortName} equipada)`);
+      } else {
+        toast(`🛡 Estágio ${st} equipado!`);
+      }
     }
 
     function openSettingsModal() {
@@ -3313,7 +3659,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `projeto-brava-v3.4-${state.today.date}.json`;
+      a.download = `projeto-brava-v3.5-${state.today.date}.json`;
       a.click();
       toast('⬇ Backup JSON exportado!');
     }
@@ -3328,7 +3674,7 @@
           saveState();
           checkAutoRollover();
           renderAll();
-          toast('⬆ Backup restaurado na v3.4!');
+          toast('⬆ Backup restaurado na v3.5!');
         } catch { toast('Arquivo JSON inválido.'); }
       };
       reader.readAsText(file);
@@ -3336,7 +3682,7 @@
     }
 
     function hardReset() {
-      if (!confirm('Zerar todo o Projeto Brava para o padrão v3.4?')) return;
+      if (!confirm('Zerar todo o Projeto Brava para o padrão v3.5?')) return;
       state = createDefaultState();
       ensureDayInitialized();
       saveState();
@@ -3433,7 +3779,7 @@
       }
 
       const modePill = document.getElementById('heroModePill');
-      modePill.textContent = isCalibrationDay() ? 'DIA 0 — CALIBRAÇÃO' : 'OFICIAL • v3.4';
+      modePill.textContent = isCalibrationDay() ? 'DIA 0 — CALIBRAÇÃO' : 'OFICIAL • v3.5';
       modePill.className = isCalibrationDay() ? 'status-pill cal' : 'status-pill';
 
       const eloRank = getEloRank(state.elo.percent);
@@ -3477,23 +3823,39 @@
     function renderSkinCard() {
       const st = state.skins.unlocked.includes(state.skins.activeStage) ? state.skins.activeStage : 1;
       const meta = SKIN_STAGES.find(s => s.stage === st) || SKIN_STAGES[0];
+      const tactical = getEquippedTacticalSkin();
       const lvlInfo = getLevelInfo(state.xp);
       const cls = getClassForLevel(lvlInfo.level);
       const eng = getStreakEnergy();
 
       document.getElementById('runKmWeekBadge').textContent = `🏃 ${state.fitnessDB.weeklyKm.toFixed(1)} km/sem`;
       const wrap = document.getElementById('skinStageWrap');
-      wrap.className = `skin-stage-wrap ${cls.css} ${eng.css}`;
+      wrap.className = `skin-stage-wrap clickable-avatar ${cls.css} ${eng.css}`;
       const eChip = document.getElementById('skinEnergyChip');
       eChip.textContent = eng.label; eChip.style.color = eng.color;
       const sChip = document.getElementById('skinStageChip');
-      sChip.textContent = `ESTÁGIO ${st}`; sChip.style.color = meta.accent;
-      document.getElementById('skinStageTitle').textContent = meta.title;
+      if (tactical.id === 'padrao') {
+        sChip.textContent = `ESTÁGIO ${st}`;
+        sChip.style.color = meta.accent;
+        document.getElementById('skinStageTitle').textContent = meta.title;
+      } else {
+        sChip.textContent = tactical.tag;
+        sChip.style.color = tactical.accent;
+        document.getElementById('skinStageTitle').textContent = tactical.name;
+      }
       const cLbl = document.getElementById('skinClassLabel');
       cLbl.textContent = `Classe: ${cls.icon} ${cls.name} (LVL ${lvlInfo.level})`;
       cLbl.style.color = cls.color;
 
-      loadImageChain(document.getElementById('skinRealImg'), skinImgUrls(st));
+      const boostPill = document.getElementById('skinBoostPill');
+      if (boostPill) {
+        boostPill.textContent = `⚡ ${tactical.bonusLabel}`;
+      }
+
+      const imgEl = document.getElementById('skinRealImg');
+      loadImageChain(imgEl, getTacticalSkinImageUrls(tactical), () => {
+        imgEl.src = skinPlaceholderSvg(tactical.name, tactical.accent);
+      });
     }
 
     function renderRadar() {
